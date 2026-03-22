@@ -27,7 +27,7 @@ jobs:
 
       - name: Ejecutar tests
         run: |
-          pytest
+          python -m pytest
 
       - name: Construir imagen Docker
         run: |
