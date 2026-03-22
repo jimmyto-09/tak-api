@@ -1,6 +1,7 @@
 from flask import Blueprint, jsonify, request
 from app.db import db
 from app.models import Task
+from app.metrics import TASK_CREATED_COUNT, TASK_COMPLETED_COUNT
 
 bp = Blueprint("tasks", __name__)
 
@@ -32,17 +33,21 @@ def create_task():
     db.session.add(task)
     db.session.commit()
 
+    TASK_CREATED_COUNT.inc()
+
     return jsonify(task.to_dict()), 201
 
 
 @bp.route("/tasks/<int:task_id>/complete", methods=["PATCH"])
 def complete_task(task_id):
-    task = Task.query.get(task_id)
+    task = db.session.get(Task, task_id)
 
     if not task:
         return jsonify({"error": "Task not found"}), 404
 
-    task.completed = True
-    db.session.commit()
+    if not task.completed:
+        task.completed = True
+        db.session.commit()
+        TASK_COMPLETED_COUNT.inc()
 
     return jsonify(task.to_dict()), 200

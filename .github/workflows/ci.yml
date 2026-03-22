@@ -31,4 +31,4 @@ jobs:
 
       - name: Construir imagen Docker
         run: |
-          docker build -t task-api:test .
+          docker build -t task-apiv1:test .

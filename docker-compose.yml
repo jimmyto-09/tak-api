@@ -16,7 +16,7 @@ services:
       retries: 10
 
   web:
-    image: task-api
+    image: task-apiv1
     container_name: task-api
     ports:
       - "5000:5000"
@@ -26,3 +26,13 @@ services:
       db:
         condition: service_healthy
     restart: on-failure
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: task_prometheus
+    depends_on:
+      - web
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
